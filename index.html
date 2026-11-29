@@ -150,6 +150,7 @@ textarea{width:100%;min-height:110px;font:500 .8rem var(--mono);color:var(--ink)
 .ctimer .cv{font:600 1.35rem/1 var(--mono);color:var(--accent);font-variant-numeric:tabular-nums;flex:1}
 .ctimer button{font:600 .85rem var(--mono);background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:7px;min-width:44px;min-height:38px;cursor:pointer;padding:0 8px}
 .ctimer.end{border-color:var(--go);background:var(--go-bg)}
+.incbar{margin:8px 0 0;padding:9px 11px;border-radius:8px;background:var(--go-bg);color:var(--go);font:500 .92rem var(--body);line-height:1.35}
 .dropbtn{display:inline-block;margin:4px 0 0 6px;font:600 .75rem var(--mono);background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:7px;min-height:32px;padding:0 10px;cursor:pointer}.ctimer.end .cv{color:var(--go)}
 .ex.mini{padding:0}
 .minirow{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;color:var(--ink);text-align:left;padding:10px 14px;min-height:48px;cursor:pointer}
@@ -328,7 +329,7 @@ const PLAN={
   legs:[
     ["squat","Smith squat","",4,[6,8],[10,12],1],
     ["backext","Weighted back extension","Weight = plate held, 0 if none",3,[10,12],[12,15]],
-    ["thrust","Smith hip thrust","",4,[8,10],[12,15],1],
+    ["thrust","Glute leg press","Feet high and wide · push through heels · go deep",4,[8,10],[12,15],1],
     ["legcurl","Seated leg curl","",4,[10,12],[12,15]],
     ["legext","Leg extension","",3,[10,12],[12,15]],
     ["abduct","Hip abduction","",3,[12,15],[15,20]],
@@ -337,32 +338,45 @@ const PLAN={
     ["tib","Tib raise","Back on wall · weight = added load, 0 if none",2,[15,20],[20,25]],
     ["hlr","Hanging knee raise","Curl hips up · weight = added load",3,[10,12],[12,15]]]
 };
-const FORMS=new Set(["latraise","pulldown","row","trapraise","inccurl","hammer","finger","revwrist","backext","thrust","hlr"]);
+const FORMS=new Set(["latraise","pulldown","row","trapraise","inccurl","hammer","finger","revwrist","backext","hlr"]);
 const DAYS=[["pushA","Push A","push","A"],["pullA","Pull A","pull","A"],["legsA","Legs A","legs","A"],["pushB","Push B","push","B"],["pullB","Pull B","pull","B"],["legsB","Legs B","legs","B"]];
 const ALL=Object.values(PLAN).flat(),EX=Object.fromEntries(ALL.map(e=>[e[0],e]));
 /* Smith machine lifts: enter plates per side; saved weight = 2 × plates + bar */
-const SMITH=new Set(["squat","thrust","calf"]);
+const SMITH=new Set(["squat","calf"]);
+/* equipment: dumbbells 5, 8, 10, 12, 15, then every 5. Plates 5, 10, 25, 35, 45 (no 2.5s), so Smith goes up 5/side and a held plate by 5.
+   Machines: a weight step per exercise, editable in settings, first filled in from the weights you've logged */
+const DB=new Set(["latraise","inccurl","hammer","trapraise","shrug","abbench"]);
+const DBW=[5,8,10,12,15];for(let w=20;w<=150;w+=5)DBW.push(w);
+const PLATE=new Set(["backext"]);
 /* default weight jump (lb total; dumbbells = per dumbbell; Smith = total, split across sides) */
 const JUMP={incline:10,mchest:10,pecfly:10,latraise:5,ohext:5,pushdown:5,abbench:5,rotation:10,abwheel:0,pulldown:10,cablerow:5,revfly:5,shrug:5,trapraise:5,inccurl:5,hammer:5,finger:5,revwrist:5,squat:10,backext:5,thrust:10,legcurl:10,legext:10,abduct:10,calf:10,seatcalf:10,tib:0,hlr:5};
 /* starting weights [A, B], used until that day type has data. Smith = per side; dumbbells = per dumbbell */
 const START={incline:[30,20],mchest:[50,40],pecfly:[60,50],latraise:[10,8],ohext:[20,15],pushdown:[25,20],abbench:[15,10],rotation:[40,30],abwheel:[0,0],
   pulldown:[80,65],cablerow:[30,25],revfly:[40,30],shrug:[40,35],trapraise:[5,5],inccurl:[15,12],hammer:[20,15],finger:[25,20],revwrist:[10,8],
-  squat:[35,25],backext:[10,5],thrust:[45,35],legcurl:[60,50],legext:[60,50],abduct:[80,70],calf:[45,35],seatcalf:[50,35],tib:[0,0],hlr:[0,0]};
+  squat:[35,25],backext:[10,5],thrust:[100,80],legcurl:[60,50],legext:[60,50],abduct:[80,70],calf:[45,35],seatcalf:[50,35],tib:[0,0],hlr:[0,0]};
 /* muscles worked: 1 = main mover, 0.5 = helper (fractional set counting, Pelland 2025) */
 const MUSN={chest:"Chest",fdelt:"Front delts",sdelt:"Side delts",rdelt:"Rear delts",tri:"Triceps",back:"Lats / mid back",traps:"Traps",bi:"Biceps",fore:"Forearms",abs:"Abs",quads:"Quads",glutes:"Glutes",hams:"Hamstrings",lowback:"Lower back",calves:"Calves",shins:"Shins"};
 const MUS={incline:{chest:1,fdelt:.5,tri:.5},mchest:{chest:1,fdelt:.5,tri:.5},pecfly:{chest:1},latraise:{sdelt:1},ohext:{tri:1},pushdown:{tri:1},abbench:{abs:1},rotation:{abs:1},abwheel:{abs:1},
   pulldown:{back:1,bi:.5},cablerow:{back:1,bi:.5,rdelt:.5},revfly:{rdelt:1,traps:.5},shrug:{traps:1},trapraise:{traps:1,rdelt:.5},inccurl:{bi:1},hammer:{bi:1,fore:.5},finger:{fore:1},revwrist:{fore:1},
-  squat:{quads:1,glutes:.5},backext:{lowback:1,glutes:.5,hams:.5},thrust:{glutes:1,hams:.5},legcurl:{hams:1},legext:{quads:1},abduct:{glutes:1},calf:{calves:1},seatcalf:{calves:1},tib:{shins:1},hlr:{abs:1}};
+  squat:{quads:1,glutes:.5},backext:{lowback:1,glutes:.5,hams:.5},thrust:{glutes:1,quads:.5},legcurl:{hams:1},legext:{quads:1},abduct:{glutes:1},calf:{calves:1},seatcalf:{calves:1},tib:{shins:1},hlr:{abs:1}};
 /* swap ideas that hit the same muscle, shown when a lift is stalled at 4 sets */
 const ALT={incline:["incline dumbbell press","Smith incline press"],mchest:["flat dumbbell press","Smith bench press"],pecfly:["cable fly","dumbbell fly"],latraise:["cable lateral raise","machine lateral raise"],
   ohext:["cable overhead extension","skull crusher"],pushdown:["rope pushdown","dip machine"],abbench:["cable crunch","machine crunch"],rotation:["Pallof press","cable woodchop"],abwheel:["stability ball rollout","body saw plank"],
   pulldown:["close-grip pulldown","assisted pull-up"],cablerow:["chest-supported row","machine row"],revfly:["face pull","rear delt machine"],shrug:["Smith shrug","cable shrug"],trapraise:["cable Y raise","face pull"],
   inccurl:["preacher curl","cable curl"],hammer:["rope cable curl","cross-body hammer curl"],finger:["dead hang","plate pinch hold"],revwrist:["cable reverse curl","EZ-bar reverse curl"],
-  squat:["leg press","hack squat"],backext:["45° back extension bench","dumbbell Romanian deadlift"],thrust:["glute bridge machine","cable pull-through"],legcurl:["lying leg curl","dumbbell Romanian deadlift"],
+  squat:["leg press","hack squat"],backext:["45° back extension bench","dumbbell Romanian deadlift"],thrust:["Smith hip thrust","glute bridge machine"],legcurl:["lying leg curl","dumbbell Romanian deadlift"],
   legext:["leg press, feet low","Bulgarian split squat"],abduct:["cable hip abduction","banded side walk"],calf:["leg press calf raise","single-leg dumbbell calf raise"],seatcalf:["Smith seated calf raise","leg press calf raise"],
   tib:["seated dumbbell tib raise","band dorsiflexion"],hlr:["captain's chair knee raise","reverse crunch"]};
 const jumpOf=k=>meta.jump?.[k]??JUMP[k]??5;
 const barW=()=>meta.bar??20;
+/* machine step: largest of 5 or 2.5 that fits every logged weight (odd entries like 30.5 ignored) */
+function seedStep(k){const ws=(logs[k]||[]).flatMap(x=>x.ws||[x.w]).filter(n=>n>0&&Math.abs(n/2.5-Math.round(n/2.5))<1e-9);return ws.length&&!ws.every(n=>n%5===0)?2.5:5}
+const machine=k=>!SMITH.has(k)&&!DB.has(k)&&!PLATE.has(k)&&(JUMP[k]??5)>0;
+const stepOf=k=>SMITH.has(k)||PLATE.has(k)?5:(meta.step?.[k]??5);
+/* heaviest real weight at or under w (as entered: per side on Smith, per dumbbell) */
+function floorW(k,w){if(!(w>0))return 0;if(DB.has(k)){const L=DBW.filter(x=>x<=w+1e-9);return L.length?L[L.length-1]:DBW[0]}const s=stepOf(k);return Math.max(0,Math.floor(w/s+1e-9)*s)}
+/* one real step below w */
+function stepDown(k,w){if(DB.has(k)){const L=DBW.filter(x=>x<w-1e-9);return L.length?L[L.length-1]:DBW[0]}const s=stepOf(k);return Math.max(0,Math.ceil(w/s-1e-9)*s-s)}
 
 const $=s=>document.querySelector(s);
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -406,8 +420,8 @@ const r25=x=>Math.round(x/2.5)*2.5;
 const totalFromShown=(k,w)=>SMITH.has(k)?w*2+barW():w;
 const shownFromTotal=(k,T)=>SMITH.has(k)?(T-barW())/2:T;
 /* best estimated 1RM in one logged session, sets at the working weight only */
-function sessRM(x){if(!(x.w>0))return 0;const tw=topW(x);
-  const reps=x.s?x.s.filter((r,i)=>r!=null&&(tw==null||x.ws?.[i]==null||x.ws[i]===tw)):[x.r];return Math.max(0,...reps.map(r=>e1(x.w,r)))}
+function sessRM(x,maxR){if(!(x.w>0))return 0;const tw=topW(x);
+  const reps=(x.s?x.s.filter((r,i)=>r!=null&&(tw==null||x.ws?.[i]==null||x.ws[i]===tw)):[x.r]).filter(r=>!maxR||r<=maxR);return Math.max(0,...reps.map(r=>e1(x.w,r)))}
 /* weight for `reps` after doing w for r: from estimated 1RM, rounded to 2.5, always above w */
 function upW(k,w,r,reps){if(!(w>0))return jumpOf(k)||2.5;let n=r25(shownFromTotal(k,wFor(e1(totalFromShown(k,w),r),reps)));if(n<=w)n=Math.floor(w/2.5)*2.5+2.5;return n}
 const nSetsOf=(e,x)=>x?.s?(e[7]?x.s.length/2:x.s.length):e[3];
@@ -415,40 +429,51 @@ const nSetsOf=(e,x)=>x?.s?(e[7]?x.s.length/2:x.s.length):e[3];
 const B_RESET="2026-11-21";
 const fl05=x=>Math.max(0,Math.floor(x*2)/2);
 /* best estimated 1RM over the last 6 weeks (all of it if nothing that recent), one day type or both */
-function bestRM(k,skip,v){const L=(Array.isArray(logs[k])?logs[k]:[]).filter(x=>x!==skip&&(!v||x.v===v)&&x.w>0);if(!L.length)return 0;
-  const cut=ymd(new Date(Date.now()-42*864e5)),R=L.filter(x=>x.d>=cut),use=R.length?R:L;return Math.max(0,...use.map(sessRM))}
-/* the max that sets weights: best A day; B days only if there's no A data */
-const maxOf=(k,skip)=>bestRM(k,skip,"A")||bestRM(k,skip);
+function bestRM(k,skip,v,maxR){const L=(Array.isArray(logs[k])?logs[k]:[]).filter(x=>x!==skip&&(!v||x.v===v)&&x.w>0);if(!L.length)return 0;
+  const cut=ymd(new Date(Date.now()-42*864e5)),R=L.filter(x=>x.d>=cut),use=R.length?R:L;return Math.max(0,...use.map(x=>sessRM(x,maxR)))}
+/* the max that sets weights: best A day. A B day raises it only when it beats that, counting B sets of 12 reps or fewer
+   (the formulas get unreliable past ~10-12 reps). B days alone only if there's no A data */
+const maxOf=(k,skip)=>{const a=bestRM(k,skip,"A");return a?Math.max(a,bestRM(k,skip,"B",12)):bestRM(k,skip)};
 /* weight for the bottom of a rep range from a max, to the nearest 0.5 below */
-const wFromRM=(k,rm,reps)=>fl05(shownFromTotal(k,wFor(rm,reps)));
+const wFromRM=(k,rm,reps)=>floorW(k,shownFromTotal(k,wFor(rm,reps)));
 /* next session's plan. One rule for every lift:
    Weights: A days keep your last A weight. B weight comes from your best A-day max (last 6 weeks) for the bottom of B's range;
    B keeps your last B weight unless the A max now calls for 2.5 lb or more above it.
    Reps: +1 on each set that hit its target, up to the top; missed sets repeat what you did. Lighter sets are ignored.
    Every set at the top: flag to increase weight (you pick it). Best set below the bottom: flag + Drop button.
    Stalled (no new best in 3 sessions of that day type): +1 set, up to 4; stalled at the cap: swap suggestion. */
-function plan(e,v,nx){const k=e[0],[bot,top]=v==="A"?e[4]:e[5],sd=e[7]?2:1,jp=jumpOf(k)>0;let{todayE,ref}=refs(k,v,nx);
+function plan(e,v,nx){const P=plan0(e,v,nx);P.n=P.n||e[3];if(v==="B")capB(e,P);return P}
+/* B always sits at least one real step under your last A weight */
+function capB(e,P){const k=e[0];if(!(jumpOf(k)>0))return;const A=(Array.isArray(logs[k])?logs[k]:[]).filter(x=>x.v==="A"&&x.w>0).pop();if(!A)return;
+  const cap=stepDown(k,shownW(k,A));if(!(cap>0))return;
+  /* topped out at the cap: B can't go up until A does */
+  if(P.inc&&+P.w>=cap){P.inc=false;P.belowA=true}
+  if(!(+P.w>cap))return;
+  const{ref}=refs(k,"B",true),rw=ref&&ref.d>=B_RESET?shownW(k,ref):null;
+  P.w=cap;P.belowA=true;P.inc=false;P.heavy=false;P.dropW=null;P.bump=rw!=null&&cap>rw?+(cap-rw).toFixed(2):0;P.fromA=P.bump>0}
+function plan0(e,v,nx){const k=e[0],[bot,top]=v==="A"?e[4]:e[5],sd=e[7]?2:1,jp=jumpOf(k)>0;let{todayE,ref}=refs(k,v,nx);
   if(ref&&v==="B"&&ref.d<B_RESET)ref=null;
   const rm=jp?maxOf(k,todayE):0,W=rm>0?wFromRM(k,rm,bot):null;
-  if(!ref)return{w:W??(START[k]?.[v==="A"?0:1]??""),t:Array(e[3]*sd).fill(bot),bump:0,start:true,est:W!=null};
-  const capN=Math.max(CAP,e[3]),n0=nSetsOf(e,ref),st=vstatus(k,v);let n=Math.min(Math.max(e[3],n0),capN),addSet=false,capped=false;
+  if(!ref)return{w:W??(START[k]?.[v==="A"?0:1]??""),t:Array(e[3]*sd).fill(bot),bump:0,start:true,est:W!=null,n:e[3]};
+  /* sets reset to the plan each session; a set added for a stall carries forward (pn = sets planned that day) */
+  const capN=Math.max(CAP,e[3]),n0=Math.min(Math.max(e[3],ref.pn??e[3]),capN),st=vstatus(k,v);let n=n0,addSet=false,capped=false;
   if(st&&st.c==="stall"){if(n<capN){n++;addSet=true}else capped=true}
   const nb=n*sd,nb0=n0*sd,s0=ref.s||Array(nb0).fill(ref.r),tg=ref.tg||s0,w=shownW(k,ref),tw=topW(ref);
   /* sets done lighter than the heaviest one don't count as reps at the working weight */
   const light=i=>tw!=null&&ref.ws?.[i]!=null&&ref.ws[i]<tw,s=s0.map((r,i)=>light(i)?null:r),mixed=s0.some((r,i)=>r!=null&&light(i)),done=s.filter(r=>r!=null);
-  if(v==="B"&&W!=null&&W>=w+2.5)return{w:W,t:Array(nb).fill(bot),bump:+(W-w).toFixed(2),fromA:true,addSet,capped};
+  if(v==="B"&&W!=null&&W>=w+2.5)return{w:W,t:Array(nb).fill(bot),bump:+(W-w).toFixed(2),fromA:true,addSet,capped,n};
   const t=Array.from({length:nb},(_,i)=>{const r=i<s.length?s[i]:null,g=tg[Math.min(i,tg.length-1)]??bot;
     if(r==null)return bot;return r>=g?Math.min(top,r+1):r});
-  if(jp&&done.length&&Math.max(...done)<bot){const dw=Math.min(W??Infinity,fl05(w-2.5));return{w,t,bump:0,heavy:true,dropW:dw,bot,addSet,capped}}
-  if(jp&&!mixed&&s.length>=nb0&&s.slice(0,nb0).every(r=>r!=null&&r>=top))return{w,t:Array(nb).fill(top),bump:0,inc:true,addSet,capped};
-  return{w,t,bump:0,addSet,capped}}
+  if(jp&&done.length&&Math.max(...done)<bot){const dw=Math.min(W??Infinity,stepDown(k,w));return{w,t,bump:0,heavy:true,dropW:dw,bot,addSet,capped,n}}
+  if(jp&&!mixed&&s.length>=nb0&&s.slice(0,nb0).every(r=>r!=null&&r>=top))return{w,t:Array(nb).fill(top),bump:0,inc:true,addSet,capped,n};
+  return{w,t,bump:0,addSet,capped,n}}
 function getCur(e,v){const k=e[0];if(cur[k])return cur[k];
   const{todayE}=refs(k,v),P=plan(e,v);
   const rec=recOf(e,v,P);
   if(todayE){const s=todayE.s||Array(nBubbles(e)).fill(todayE.r),tg=todayE.tg||P.t,w0=String(shownW(k,todayE));
     const nx=[...s].reverse().findIndex(r=>r!=null),lastW=todayE.ws&&nx>=0?todayE.ws[s.length-1-nx]:null,dw=lastW!=null?String(lastW):w0;
-    return cur[k]={w:dw,n:todayE.n||"",bump:P.bump,start:P.start,rec,tg,dropW:P.heavy?P.dropW:null,bot:P.bot,s:s.map((r,i)=>({r:r??(tg[i]??P.t[i]??P.t[P.t.length-1]),done:r!=null,w:r!=null&&todayE.ws?.[i]!=null?String(todayE.ws[i]):r!=null?w0:dw}))}}
-  return cur[k]={w:String(P.w),n:"",bump:P.bump,start:P.start,rec,tg:P.t.slice(),dropW:P.heavy?P.dropW:null,bot:P.bot,s:P.t.map(r=>({r,done:false,w:String(P.w)}))}}
+    return cur[k]={w:dw,n:todayE.n||"",pn:todayE.pn??P.n,inc:false,bump:P.bump,start:P.start,rec,tg,dropW:P.heavy?P.dropW:null,bot:P.bot,s:s.map((r,i)=>({r:r??(tg[i]??P.t[i]??P.t[P.t.length-1]),done:r!=null,w:r!=null&&todayE.ws?.[i]!=null?String(todayE.ws[i]):r!=null?w0:dw}))}}
+  return cur[k]={w:String(P.w),n:"",pn:P.n,inc:!!P.inc,bump:P.bump,start:P.start,rec,tg:P.t.slice(),dropW:P.heavy?P.dropW:null,bot:P.bot,s:P.t.map(r=>({r,done:false,w:String(P.w)}))}}
 /* the line under the exercise name: today's suggested weight × reps, and why */
 function recOf(e,v,P){const k=e[0],sm=SMITH.has(k),sided=e[7],[bot]=v==="A"?e[4]:e[5];
   const t=sided?P.t.filter((_,i)=>i%2===0):P.t,reps=t.join(", ");
@@ -456,7 +481,8 @@ function recOf(e,v,P){const k=e[0],sm=SMITH.has(k),sided=e[7],[bot]=v==="A"?e[4]
   const st=vstatus(k,v);
   if(P.start)return{t:`Start ${wl} × ${bot}${sided?" each side":""}`,tag:P.est?(v==="B"?"From your A-day max · closest setting":"From your est. max · closest setting"):"",cls:""};
   if(P.fromA)return{t:line,tag:`Up ${P.bump} lb${sm?"/side":""} from your A-day max · closest setting`,cls:"up"};
-  if(P.inc)return{t:line,tag:"Top of the range: increase weight",cls:"up"};
+  if(P.inc)return{t:line,tag:"Increase weight",cls:"up"};
+  if(P.belowA)return{t:line,tag:P.fromA?`Up ${P.bump} lb${sm?"/side":""} · one step under your A weight`:"One step under your A weight",cls:P.fromA?"up":""};
   if(P.heavy)return{t:line,tag:"Too heavy for this range",cls:"drop"};
   if(st&&st.c==="drop")return{t:line,tag:"Dropping: ~10% off helps",cls:"drop"};
   if(P.capped)return{t:line,tag:`Stalled at ${CAP} sets: try a swap`,cls:"stall"};
@@ -467,7 +493,7 @@ function persist(k){const v=vOf(),c=cur[k],t=today(),arr=(logs[k]||[]).filter(x=
   if(d.length){const sm=SMITH.has(k),tg=c.s.map((x,i)=>c.tg?.[i]??c.tg?.[c.tg.length-1]??x.r);
     const ws=c.s.map(x=>x.done?(parseFloat(x.w)||0):null),iw=Math.max(...ws.filter(n=>n!=null)),atTop=c.s.filter((x,i)=>x.done&&ws[i]===iw).map(x=>x.r);
     const prev=(logs[k]||[]).find(x=>x.d===t&&x.v===v),fin=c.s.every(x=>x.done)?(prev?.fin||new Date().toISOString()):null;
-    const en={d:t,v,w:sm?iw*2+barW():iw,r:Math.min(...atTop),n:c.n.trim().slice(0,140),s:c.s.map(x=>x.done?x.r:null),ws,tg};if(fin)en.fin=fin;if(sm){en.p=iw;en.bar=barW()}arr.push(en);arr.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);meta.lastDay=day;meta.at=t}
+    const en={d:t,v,w:sm?iw*2+barW():iw,r:Math.min(...atTop),n:c.n.trim().slice(0,140),s:c.s.map(x=>x.done?x.r:null),ws,tg,pn:c.pn??EX[k][3]};if(fin)en.fin=fin;if(sm){en.p=iw;en.bar=barW()}arr.push(en);arr.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);meta.lastDay=day;meta.at=t}
   logs[k]=arr.slice(-400);store()}
 
 function card(e,v){const[k,name,hint,sets,ra,rb,big,sided]=e,range=v==="A"?ra:rb,top=range[1];
@@ -489,6 +515,7 @@ function card(e,v){const[k,name,hint,sets,ra,rb,big,sided]=e,range=v==="A"?ra:rb
   return `<article class="ex ${all?"saved":""}" data-k="${k}">
     <div class="exhead"><div class="exname">${name}${R?`<span class="rec">${R.t}${R.tag?`<span class="rw ${R.cls}">${R.tag}</span>`:""}${c.dropW!=null&&!c.s.some(x=>x.done)?`<button class="dropbtn" data-dropw="${k}">Drop to ${c.dropW}${sm?"/side":" lb"}</button>`:""}</span>`:""}${hint?`<small>${hint}</small>`:""}</div><div class="right"><div class="target">${sets} × ${rr}</div><div class="setctl"><span class="sl">Sets</span><button class="setbtn" data-dropset="${k}" aria-label="Remove last set" ${c.s.length>(sided?2:1)?"":"disabled"}>−</button><b>${sided?c.s.length/2:c.s.length}</b><button class="setbtn" data-addset="${k}" aria-label="Add a set">+</button></div>${FORMS.has(k)?`<button class="formbtn" data-form="${k}">Form</button>`:""}</div></div>
     <div class="last">${last}</div>
+    ${c.inc&&ref&&!c.s.some(x=>x.done)?`<div class="incbar"><b>Top of the range.</b> Last ${v}: ${wt(ref)} × ${fmtSets(ref,sided)}. Go up: put your new weight in the box.</div>`:""}
     ${ref&&ref.n?`<div class="note">“${esc(ref.n)}”</div>`:""}
     <div class="wrow">
       <label for="w-${k}">${wLab}<input id="w-${k}" data-f="w" data-k="${k}" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(wVal)}" placeholder="0"></label>
@@ -522,7 +549,7 @@ function sessDone(d,id){const D=DAYS.find(x=>x[0]===id);if(!D)return{};const[, ,
   return{planned,done,skipped,short}}
 function wStart(){if(meta.ws)return;meta.ws={t:Date.now(),day,asked:false};store();wDraw()}
 function wEnd(){const ws=meta.ws;if(!ws)return;const end=Date.now(),min=Math.max(1,Math.round((end-ws.t)/60000));
-  if(min>=10)workouts.push({d:ymd(new Date(ws.t)),day:ws.day,start:new Date(ws.t).toISOString(),end:new Date(end).toISOString(),min,...sessDone(ymd(new Date(ws.t)),ws.day)});workouts=workouts.slice(-500);
+  if(min>=10)workouts.push({d:ymd(new Date(ws.t)),day:ws.day,start:new Date(ws.t).toISOString(),end:new Date(end).toISOString(),min,...sessDone(ymd(new Date(ws.t)),ws.day)});workouts=workouts.slice(-500);fixTimes2();
   meta.ws=null;meta.lastW={d:today(),end,min};store();$("#emodal").hidden=true;wDraw();if(view==="log")renderLog();$("#status").textContent=min>=10?`Workout saved: ${min} min.`:"Workout under 10 minutes, not saved."}
 function wDraw(){const ws=meta.ws,bar=$("#wbar");bar.classList.toggle("on",!!ws);$("#wgo").textContent=ws?"End workout":"Start workout";
   clearInterval(wIv);
@@ -539,6 +566,7 @@ function renderSettings(){const avg=DAYS.map(([id,lbl])=>{const a=avgMin(id),n=w
   <p class="small" id="dlmsg" role="status" style="margin:0"></p>
   <div class="srow"><label for="sbar" style="font:500 1rem var(--body);text-transform:none;letter-spacing:0;color:var(--ink)">Smith bar weight (lb)</label><input id="sbar" type="number" inputmode="decimal" min="0" step="0.5" value="${barW()}" style="width:90px"></div>
   <div class="srow" style="display:block"><div style="font-weight:600;margin-bottom:4px">Average workout time</div>${avg}</div>
+  <div class="srow" style="display:block"><div style="font-weight:600;margin-bottom:4px">Machine weight steps (lb)</div><p class="small" style="margin:0 0 6px">Smallest change the stack allows. Suggested weights round down to these.</p>${ALL.filter(e=>machine(e[0])).map(e=>`<div class="avgrow"><label for="st-${e[0]}">${esc(e[1])}</label><input id="st-${e[0]}" data-step="${e[0]}" type="number" inputmode="decimal" min="0.5" step="0.5" value="${stepOf(e[0])}" style="width:80px"></div>`).join("")}</div>
 `}
 function download(){const txt=dump(),name=`liftlog-${today()}.json`,blob=new Blob([txt],{type:"application/json"});
   try{const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
@@ -616,11 +644,11 @@ function dump(){return JSON.stringify({app:"ppl-log",v:2,exported:new Date().toI
   note:"Each entry: d date, v day type, w heaviest set weight lb, r reps on weakest set at that weight, s reps per set (null = not done; per-side lifts alternate L,R), ws weight per set as entered (per side on Smith), n note",
   workoutsNote:"Each workout: d date, day, start/end ISO times, min duration",
   smithNote:"Smith lifts: w = total incl. bar, p = plates per side, bar = bar weight. tg = rep targets per set",
-  e1rmNote:"Estimated 1RM = average of Epley w*(1+r/30) and Brzycki w*36/(37-r). Weight increases come from that estimate for the bottom of the rep range. f on old entries = retired feel buttons",
-  nextNote:"next: the app's suggestion for the next A and B session of each lift. w = weight as entered (per side on Smith), reps per set, bump = lb added, addSet = +1 set from a stall, capped = stalled at 4 sets",
+  e1rmNote:"Estimated 1RM = average of Epley w*(1+r/30) and Brzycki w*36/(37-r). Max = best A day in 6 weeks; a B day raises it only if better, using B sets of 12 reps or fewer. Weights from it round down to real dumbbells/plates/machine steps. pn = sets planned that day. f on old entries = retired feel buttons",
+  nextNote:"next: the app's suggestion for the next A and B session of each lift. w = weight as entered (per side on Smith), reps per set, bump = lb added, addSet = +1 set from a stall, capped = stalled at 4 sets, inc = topped out (increase weight), belowA = B held one step under the last A weight",
   sessionsNote:"sessions: per workout, exercises planned, done, skipped (no sets logged) and short (fewer sets than planned)",
-  plan:Object.fromEntries(ALL.map(e=>[e[0],{name:e[1],sets:e[3],A:e[4],B:e[5],perSide:!!e[7],jump:jumpOf(e[0]),smith:SMITH.has(e[0])}])),
-  next:Object.fromEntries(ALL.map(e=>[e[0],Object.fromEntries(["A","B"].map(v=>{const P=plan(e,v,true);return[v,{w:P.w===""?null:+P.w,reps:P.t,bump:P.bump||0,addSet:!!P.addSet,capped:!!P.capped,first:!!P.start}]}))])),
+  plan:Object.fromEntries(ALL.map(e=>[e[0],{name:e[1],sets:e[3],A:e[4],B:e[5],perSide:!!e[7],jump:jumpOf(e[0]),step:DB.has(e[0])?"dumbbell":stepOf(e[0]),smith:SMITH.has(e[0])}])),
+  next:Object.fromEntries(ALL.map(e=>[e[0],Object.fromEntries(["A","B"].map(v=>{const P=plan(e,v,true);return[v,{w:P.w===""?null:+P.w,reps:P.t,bump:P.bump||0,addSet:!!P.addSet,capped:!!P.capped,inc:!!P.inc,belowA:!!P.belowA,first:!!P.start}]}))])),
   sessions:workouts.map(w=>({d:w.d,day:w.day,min:w.min,...(w.planned?{planned:w.planned,done:w.done,skipped:w.skipped,short:w.short}:sessDone(w.d,w.day))})),
   planHistory:meta.planHist||[],muscleSets:weekSets(),logs,workouts,food:typeof foodExport==="function"?foodExport():undefined})}
 /* hard sets per muscle over the last 7 days, and the most in one workout */
@@ -704,6 +732,7 @@ document.addEventListener("click",async e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#modal").hidden=true;$("#smodal").hidden=true}if(e.key==="Enter"&&e.target.dataset?.k){e.preventDefault();e.target.blur()}if((e.key==="Enter"||e.key===" ")&&e.target.dataset?.ex){e.preventDefault();e.target.click()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="sclock"){meta.showClock=t.checked;store();wDraw()}
   if(t.id==="sbar"){const b=parseFloat(t.value);if(b>=0){meta.bar=b;store();cur={};if(view==="log")renderLog()}}
+  if(t.dataset?.step){const j=parseFloat(t.value);if(j>0){meta.step=meta.step||{};meta.step[t.dataset.step]=j;store();cur={};if(view==="log")renderLog()}}
   if(t.dataset?.jump){const j=parseFloat(t.value);if(j>=0){meta.jump=meta.jump||{};meta.jump[t.dataset.jump]=j;store();planTrack("Weight jump edited in settings");cur={};if(view==="log")renderLog()}}});
 document.addEventListener("input",e=>{const el=e.target,k=el.dataset.k;if(!k||!cur[k])return;const c=cur[k];
   if(el.dataset.f==="w"){if(sel&&sel.k===k&&sel.w&&c.s[sel.i])c.s[sel.i].w=el.value;else{c.w=el.value;c.s.forEach(x=>{if(!x.done)x.w=el.value})}}
@@ -735,7 +764,16 @@ function fixTimes(){if(meta.timeFix)return;const ok=w=>w.min>=20&&w.min<=150,avg
 function addRow(){if(meta.rowAdd)return;const L=logs.cablerow=Array.isArray(logs.cablerow)?logs.cablerow:[];
   if(!L.some(x=>x.d==="2026-11-20"&&x.v==="B"))L.push({d:"2026-11-20",v:"B",w:27.5,r:10,n:"Added later: 20 lb set was a warm-up",s:[12,10],ws:[20,27.5],tg:[10,10]});
   L.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);meta.rowAdd=1;store()}
-load();fixTimes();addRow();planTrack(meta.planSnap&&!JSON.stringify(meta.planSnap).includes('"cablerow"')?"Pull: chest-supported row → seated cable row (V-handle)":undefined);day=meta.at===today()&&meta.lastDay?meta.lastDay:nextDay();render();tDraw();wDraw();ctRestore();
+/* one-time: machine steps filled in from logged weights */
+function seedSteps(){if(meta.stepSeed)return;meta.step=meta.step||{};for(const e of ALL)if(machine(e[0])&&meta.step[e[0]]==null)meta.step[e[0]]=seedStep(e[0]);meta.stepSeed=1;store()}
+/* one-time: hip thrust became the glute leg press; old entries were saved as Smith (2 × plates + bar) */
+function lpFix(){if(meta.lpFix)return;for(const x of logs.thrust||[])if(x.p!=null||x.bar!=null){const t=topW(x);x.w=t??x.p??x.w;delete x.p;delete x.bar}meta.lpFix=1;store()}
+/* durations under half or over double the usual (median) for that day type are set to the median; original kept in fixedFrom */
+function fixTimes2(){const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):null},orig=w=>w.fixedFrom??w.min;
+  for(const w of workouts){const L=workouts.filter(o=>o.day===w.day).map(orig);if(L.length<3)continue;const m=Math.round(med(L)),o=orig(w);
+    const was=w.min;if(o<m/2||o>m*2){if(w.fixedFrom==null)w.fixedFrom=o;w.min=m}else if(w.fixedFrom!=null){w.min=o;delete w.fixedFrom}
+    if(w.min!==was&&w.start)w.end=new Date(Date.parse(w.start)+w.min*60000).toISOString()}store()}
+load();fixTimes();fixTimes2();addRow();seedSteps();lpFix();planTrack("Legs: Smith hip thrust → glute leg press");planTrack(meta.planSnap&&!JSON.stringify(meta.planSnap).includes('"cablerow"')?"Pull: chest-supported row → seated cable row (V-handle)":undefined);day=meta.at===today()&&meta.lastDay?meta.lastDay:nextDay();render();tDraw();wDraw();ctRestore();
 
 /* ---------- food page ---------- */
 /* staples: id -> [name, unit, cal, protein g, fat g, carbs g, grams (or ml) per unit as bought]. Hidden list; meals reference these, so any edit recalculates */
