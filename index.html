@@ -65,6 +65,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .status{font-size:.85rem;color:var(--soft);margin:12px 0 4px}
 .status b{color:var(--ink);font-weight:600}
 .list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.homehd{font:700 .8rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:8px 0 -2px}
 
 /* exercise card */
 .ex{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
@@ -271,10 +272,10 @@ body.fopen{overflow:hidden}
       <p><b>Reps:</b> each set that hit its target gets +1 next time, up to the top of the range. Miss a set and it repeats what you did. Sets done lighter than your working weight don't count.</p>
       <p><b>Weight:</b> every set at the top: the card says increase weight, and you pick the new weight. Even your best set under the bottom of the range: the card flags it and shows a Drop button with a lighter weight; nothing changes unless you tap it. Estimated max = average of Epley and Brzycki. Use the closest setting the machine has.</p>
       <p><b>Sets:</b> stalled means no new best in 3 sessions of that day type. A stall adds 1 set, up to 4. Stalled at 4 sets: the progress screen suggests a swap.</p>
-      <p><b>Finished lifts</b> move to the top in the order you finished them. <b>Rest timer</b> keeps running if you leave the app; if it ran out while you were gone it shows 0:00 in green until Skip or your next set.</p>
+      <p><b>Finished lifts</b> move to the top in the order you finished them; lifts you've started sit right under them, in the order you started them. <b>At home</b> lifts (ab wheel) sit at the bottom and never start or stretch the workout clock. <b>Rest timers</b> keep running if you leave the app; if it ran out while you were gone it shows 0:00 in green until Skip or your next set.</p>
       <p><b>Smith lifts:</b> enter the plates on one side. The bar is added for you.</p>
       <p><b>Effort:</b> stop most sets 1–2 reps short of failure; take the last set of each exercise to failure.</p>
-      <p><b>Rest:</b> a rest timer starts on the card when you check a set, except the last set of an exercise: 2:30 on the big lifts, 1:30 on everything else; −15 / +15 to change it. Checking the last set minimizes the exercise; tap it to open it again. The clock at the top still works by hand.</p>
+      <p><b>Rest:</b> a rest timer starts on the card when you check a set, except the last set of an exercise: 2:30 on the big lifts, 1:30 on everything else; −15 / +15 to change it. Two can run at once on two lifts: Rest 1 buzzes long with a low beep, Rest 2 buzzes short and quick with a high beep. With two running, a third lift gets no timer until one runs out or you hit Skip. Checking the last set minimizes the exercise; tap it to open it again. The clock at the top still works by hand.</p>
       <p><b>Deload:</b> when 3 or more lifts are stalled or dropping, the app flags a deload week: same weights, half the sets.</p>
     </details>
   </main>
@@ -304,28 +305,29 @@ body.fopen{overflow:hidden}
   <div class="mbox"><div class="mhead"><h3 id="mtitle"></h3><button class="btn" data-act="closeForm">Close</button></div><div id="mbody"></div></div>
 </div>
 <script>
-/* [key, name, hint, sets, A range, B range, big lift (2:30 rest), per side] */
+/* [key, name, hint, sets, A range, B range, big lift (2:30 rest), per side, B-day sets, home lift] */
 const PLAN={
   push:[
     ["incline","Incline machine press","",4,[6,8],[10,12],1],
     ["mchest","Machine chest press","Seat raised",3,[6,8],[10,12],1],
     ["pecfly","Pec fly machine","",3,[10,12],[12,15]],
-    ["latraise","Dumbbell lateral raise","",5,[12,15],[15,20]],
+    ["latraise","Dumbbell lateral raise","",5,[12,20],[15,25]],
     ["ohext","Overhead extension","",3,[8,10],[12,15]],
     ["pushdown","Cable pushdown","",3,[10,12],[12,15]],
-    ["abbench","Ab bench crunch","Ankles locked · center pad · weight = plate/dumbbell held",3,[10,12],[12,15]],
-    ["rotation","Kneeling rotation machine","Sets per side",2,[10,15],[15,20],0,1],
-    ["abwheel","Ab wheel rollout","From the knees · slow on the way out",3,[8,12],[8,12]]],
+    ["abbench","Weighted crunch","Ab bench · ankles locked · center pad · weight = plate/dumbbell held",3,[10,12],[12,15]],
+    ["abwheel","Ab wheel rollout","At home · from the knees · slow on the way out",3,[8,12],[8,12],0,0,0,1]],
   pull:[
     ["pulldown","Wide-grip lat pulldown","",4,[6,8],[10,12],1],
     ["cablerow","Seated cable row","V-handle · chest up · squeeze 1 sec",4,[6,8],[10,12],1],
     ["revfly","Reverse fly","",3,[12,15],[15,20]],
-    ["shrug","Shrug","",3,[8,10],[12,15]],
-    ["trapraise","Prone Y raise","Chest on incline bench",2,[12,15],[15,20]],
-    ["inccurl","Incline curl","",3,[8,10],[12,15]],
-    ["hammer","Hammer curl","",3,[8,10],[12,15]],
+    ["shrug","Shrug","",3,[8,15],[12,20]],
+    ["trapraise","Prone Y raise","Chest on incline bench",2,[12,20],[15,25]],
+    ["inccurl","Incline curl","",3,[8,15],[12,20]],
+    ["conccurl","Concentration curl","Elbow tucked against inner knee · weight = one dumbbell",2,[8,15],[12,20],0,1],
+    ["hammer","Hammer curl","",3,[8,15],[12,20]],
     ["finger","Finger curls","",2,[15,20],[20,25]],
-    ["revwrist","Reverse wrist curls","",2,[15,20],[20,25]]],
+    ["revwrist","Reverse wrist curls","",2,[15,20],[20,25]],
+    ["pallof","Pallof press","Cable at chest height · press out, hold 2 sec · sets per side",3,[10,12],[12,15],0,1]],
   legs:[
     ["squat","Smith squat","",4,[6,8],[10,12],1],
     ["calf","Standing calf raise","Smith · 2-sec pause at the bottom",3,[8,12],[15,20]],
@@ -336,7 +338,8 @@ const PLAN={
     ["legext","Leg extension","",3,[10,12],[12,15]],
     ["abduct","Hip abduction","",3,[12,15],[15,20]],
     ["tib","Tib raise","Back on wall · weight = added load, 0 if none",2,[15,20],[20,25]],
-    ["hlr","Hanging knee raise","Curl hips up · weight = added load",3,[10,12],[12,15]]]
+    ["rotation","Kneeling rotation machine","Sets per side",2,[10,15],[15,20],0,1],
+    ["sidebend","Dumbbell side bend","One dumbbell · bend sideways only · sets per side · 2 sets on B days",3,[10,15],[15,20],0,1,2]]
 };
 const FORMS=new Set(["latraise","pulldown","row","trapraise","inccurl","hammer","finger","revwrist","backext","hlr"]);
 const DAYS=[["pushA","Push A","push","A"],["pullA","Pull A","pull","A"],["legsA","Legs A","legs","A"],["pushB","Push B","push","B"],["pullB","Pull B","pull","B"],["legsB","Legs B","legs","B"]];
@@ -345,7 +348,7 @@ const ALL=Object.values(PLAN).flat(),EX=Object.fromEntries(ALL.map(e=>[e[0],e]))
 const SMITH=new Set(["squat","calf"]);
 /* equipment: dumbbells 5, 8, 10, 12, 15, then every 5. Plates 5, 10, 25, 35, 45 (no 2.5s), so Smith goes up 5/side and a held plate by 5.
    Machines: a weight step per exercise, editable in settings, first filled in from the weights you've logged */
-const DB=new Set(["latraise","inccurl","hammer","trapraise","shrug","abbench"]);
+const DB=new Set(["latraise","inccurl","hammer","trapraise","shrug","abbench","conccurl","sidebend"]);
 const DBW=[5,8,10,12,15];for(let w=20;w<=150;w+=5)DBW.push(w);
 const PLATE=new Set(["backext"]);
 /* machines with uneven stacks: every real weight, plus the optional 5 lb add-on */
@@ -353,16 +356,16 @@ const STACK={abduct:[10,20,30,40,50,65,80,95,110,125]};
 const STACKW=Object.fromEntries(Object.entries(STACK).map(([k,L])=>[k,[...new Set(L.flatMap(w=>[w,w+5]))].sort((a,b)=>a-b)]));
 const realW=k=>DB.has(k)?DBW:STACKW[k]||null;
 /* default weight jump (lb total; dumbbells = per dumbbell; Smith = total, split across sides) */
-const JUMP={incline:10,mchest:10,pecfly:10,latraise:5,ohext:5,pushdown:5,abbench:5,rotation:10,abwheel:0,pulldown:10,cablerow:5,revfly:5,shrug:5,trapraise:5,inccurl:5,hammer:5,finger:10,revwrist:5,squat:10,backext:5,thrust:10,legcurl:10,legext:10,abduct:10,calf:10,seatcalf:10,tib:0,hlr:5};
+const JUMP={incline:10,mchest:10,pecfly:10,latraise:5,ohext:5,pushdown:5,abbench:5,rotation:10,abwheel:0,pulldown:10,cablerow:5,revfly:5,shrug:5,trapraise:5,inccurl:5,hammer:5,finger:10,revwrist:5,squat:10,backext:5,thrust:10,legcurl:10,legext:10,abduct:10,calf:10,seatcalf:10,tib:0,hlr:5,conccurl:5,pallof:5,sidebend:5};
 /* starting weights [A, B], used until that day type has data. Smith = per side; dumbbells = per dumbbell */
 const START={incline:[30,20],mchest:[50,40],pecfly:[60,50],latraise:[10,8],ohext:[20,15],pushdown:[25,20],abbench:[15,10],rotation:[40,30],abwheel:[0,0],
   pulldown:[80,65],cablerow:[30,25],revfly:[40,30],shrug:[40,35],trapraise:[5,5],inccurl:[15,12],hammer:[20,15],finger:[25,20],revwrist:[10,8],
-  squat:[35,25],backext:[10,5],thrust:[100,80],legcurl:[60,50],legext:[60,50],abduct:[80,70],calf:[45,35],seatcalf:[50,35],tib:[0,0],hlr:[0,0]};
+  squat:[35,25],backext:[10,5],thrust:[100,80],legcurl:[60,50],legext:[60,50],abduct:[80,70],calf:[45,35],seatcalf:[50,35],tib:[0,0],hlr:[0,0],conccurl:[12,10],pallof:[15,10],sidebend:[25,20]};
 /* muscles worked: 1 = main mover, 0.5 = helper (fractional set counting, Pelland 2025) */
 const MUSN={chest:"Chest",fdelt:"Front delts",sdelt:"Side delts",rdelt:"Rear delts",tri:"Triceps",back:"Lats / mid back",traps:"Traps",bi:"Biceps",fore:"Forearms",abs:"Abs",quads:"Quads",glutes:"Glutes",hams:"Hamstrings",lowback:"Lower back",calves:"Calves",shins:"Shins"};
 const MUS={incline:{chest:1,fdelt:.5,tri:.5},mchest:{chest:1,fdelt:.5,tri:.5},pecfly:{chest:1},latraise:{sdelt:1},ohext:{tri:1},pushdown:{tri:1},abbench:{abs:1},rotation:{abs:1},abwheel:{abs:1},
   pulldown:{back:1,bi:.5},cablerow:{back:1,bi:.5,rdelt:.5},revfly:{rdelt:1,traps:.5},shrug:{traps:1},trapraise:{traps:1,rdelt:.5},inccurl:{bi:1},hammer:{bi:1,fore:.5},finger:{fore:1},revwrist:{fore:1},
-  squat:{quads:1,glutes:.5},backext:{lowback:1,glutes:.5,hams:.5},thrust:{glutes:1,quads:.5},legcurl:{hams:1},legext:{quads:1},abduct:{glutes:1},calf:{calves:1},seatcalf:{calves:1},tib:{shins:1},hlr:{abs:1}};
+  squat:{quads:1,glutes:.5},backext:{lowback:1,glutes:.5,hams:.5},thrust:{glutes:1,quads:.5},legcurl:{hams:1},legext:{quads:1},abduct:{glutes:1},calf:{calves:1},seatcalf:{calves:1},tib:{shins:1},hlr:{abs:1},conccurl:{bi:1},pallof:{abs:1},sidebend:{abs:1}};
 /* swap ideas that hit the same muscle, shown when a lift is stalled at 4 sets */
 const ALT={incline:["incline dumbbell press","Smith incline press"],mchest:["flat dumbbell press","Smith bench press"],pecfly:["cable fly","dumbbell fly"],latraise:["cable lateral raise","machine lateral raise"],
   ohext:["cable overhead extension","skull crusher"],pushdown:["rope pushdown","dip machine"],abbench:["cable crunch","machine crunch"],rotation:["Pallof press","cable woodchop"],abwheel:["stability ball rollout","body saw plank"],
@@ -370,7 +373,8 @@ const ALT={incline:["incline dumbbell press","Smith incline press"],mchest:["fla
   inccurl:["preacher curl","cable curl"],hammer:["rope cable curl","cross-body hammer curl"],finger:["dead hang","plate pinch hold"],revwrist:["cable reverse curl","EZ-bar reverse curl"],
   squat:["leg press","hack squat"],backext:["45° back extension bench","dumbbell Romanian deadlift"],thrust:["Smith hip thrust","glute bridge machine"],legcurl:["lying leg curl","dumbbell Romanian deadlift"],
   legext:["leg press, feet low","Bulgarian split squat"],abduct:["cable hip abduction","banded side walk"],calf:["leg press calf raise","single-leg dumbbell calf raise"],seatcalf:["Smith seated calf raise","leg press calf raise"],
-  tib:["seated dumbbell tib raise","band dorsiflexion"],hlr:["captain's chair knee raise","reverse crunch"]};
+  tib:["seated dumbbell tib raise","band dorsiflexion"],hlr:["captain's chair knee raise","reverse crunch"],
+  conccurl:["preacher curl","cable curl"],pallof:["band Pallof press","dead bug"],sidebend:["cable side bend","suitcase carry"]};
 const jumpOf=k=>meta.jump?.[k]??JUMP[k]??5;
 const barW=()=>meta.bar??20;
 /* machine step: largest of 5 or 2.5 that fits every logged weight (odd entries like 30.5 ignored) */
@@ -397,7 +401,10 @@ function store(){try{localStorage.setItem(LS,JSON.stringify({logs,meta,workouts}
 try{navigator.storage?.persist?.()}catch{}
 
 const vOf=()=>DAYS.find(d=>d[0]===day)[3];
-const nBubbles=e=>e[3]*(e[7]?2:1);
+/* sets planned for a day type: a lift can have fewer on B days (e[8]) */
+const nS=(e,v)=>v==="B"&&e[8]?e[8]:e[3];
+const isHome=k=>!!EX[k]?.[9];
+const nBubbles=(e,v)=>nS(e,v)*(e[7]?2:1);
 const doneReps=x=>x.s?x.s.filter(n=>n!=null):[x.r];
 /* per-set weights (as entered, per side on Smith lifts); heaviest one is the set's working weight */
 const topW=x=>{const w=(x.ws||[]).filter((n,i)=>n!=null&&x.s?.[i]!=null);return w.length?Math.max(...w):null};
@@ -446,7 +453,7 @@ const wFromRM=(k,rm,reps)=>floorW(k,shownFromTotal(k,wFor(rm,reps)));
    Reps: +1 on each set that hit its target, up to the top; missed sets repeat what you did. Lighter sets are ignored.
    Every set at the top: flag to increase weight (you pick it). Best set below the bottom: flag + Drop button.
    Stalled (no new best in 3 sessions of that day type): +1 set, up to 4; stalled at the cap: swap suggestion. */
-function plan(e,v,nx){const P=plan0(e,v,nx);P.n=P.n||e[3];if(v==="B")capB(e,P);return P}
+function plan(e,v,nx){const P=plan0(e,v,nx);P.n=P.n||nS(e,v);if(v==="B")capB(e,P);return P}
 /* B always sits at least one real step under your last A weight */
 function capB(e,P){const k=e[0];if(!(jumpOf(k)>0))return;const A=(Array.isArray(logs[k])?logs[k]:[]).filter(x=>x.v==="A"&&x.w>0).pop();if(!A)return;
   const cap=stepDown(k,shownW(k,A));if(!(cap>0))return;
@@ -458,9 +465,9 @@ function capB(e,P){const k=e[0];if(!(jumpOf(k)>0))return;const A=(Array.isArray(
 function plan0(e,v,nx){const k=e[0],[bot,top]=v==="A"?e[4]:e[5],sd=e[7]?2:1,jp=jumpOf(k)>0;let{todayE,ref}=refs(k,v,nx);
   if(ref&&v==="B"&&ref.d<B_RESET)ref=null;
   const rm=jp?maxOf(k,todayE):0,W=rm>0?wFromRM(k,rm,bot):null;
-  if(!ref)return{w:W??(START[k]?.[v==="A"?0:1]??""),t:Array(e[3]*sd).fill(bot),bump:0,start:true,est:W!=null,n:e[3]};
+  if(!ref)return{w:W??(START[k]?.[v==="A"?0:1]??""),t:Array(nS(e,v)*sd).fill(bot),bump:0,start:true,est:W!=null,n:nS(e,v)};
   /* sets reset to the plan each session; a set added for a stall carries forward (pn = sets planned that day) */
-  const capN=Math.max(CAP,e[3]),n0=Math.min(Math.max(e[3],ref.pn??e[3]),capN),st=vstatus(k,v);let n=n0,addSet=false,capped=false;
+  const ns=nS(e,v),capN=Math.max(CAP,ns),n0=Math.min(Math.max(ns,ref.pn??ns),capN),st=vstatus(k,v);let n=n0,addSet=false,capped=false;
   if(st&&st.c==="stall"){if(n<capN){n++;addSet=true}else capped=true}
   const nb=n*sd,nb0=n0*sd,s0=ref.s||Array(nb0).fill(ref.r),tg=ref.tg||s0,w=shownW(k,ref),tw=topW(ref);
   /* sets done lighter than the heaviest one don't count as reps at the working weight */
@@ -476,7 +483,7 @@ function plan0(e,v,nx){const k=e[0],[bot,top]=v==="A"?e[4]:e[5],sd=e[7]?2:1,jp=j
 function getCur(e,v){const k=e[0];if(cur[k])return cur[k];
   const{todayE}=refs(k,v),P=plan(e,v);
   const rec=recOf(e,v,P);
-  if(todayE){const s=todayE.s||Array(nBubbles(e)).fill(todayE.r),tg=todayE.tg||P.t,w0=String(shownW(k,todayE));
+  if(todayE){const s=todayE.s||Array(nBubbles(e,v)).fill(todayE.r),tg=todayE.tg||P.t,w0=String(shownW(k,todayE));
     const nx=[...s].reverse().findIndex(r=>r!=null),lastW=todayE.ws&&nx>=0?todayE.ws[s.length-1-nx]:null,dw=lastW!=null?String(lastW):w0;
     return cur[k]={w0:+P.w||0,t0:P.t.slice(),w:dw,n:todayE.n||"",pn:todayE.pn??P.n,inc:false,bump:P.bump,start:P.start,rec,tg,dropW:P.heavy?P.dropW:null,bot:P.bot,s:s.map((r,i)=>({r:r??(tg[i]??P.t[i]??P.t[P.t.length-1]),done:r!=null,w:r!=null&&todayE.ws?.[i]!=null?String(todayE.ws[i]):r!=null?w0:dw}))}}
   return cur[k]={w0:+P.w||0,t0:P.t.slice(),w:String(P.w),n:"",pn:P.n,inc:!!P.inc,bump:P.bump,start:P.start,rec,tg:P.t.slice(),dropW:P.heavy?P.dropW:null,bot:P.bot,s:P.t.map(r=>({r,done:false,w:String(P.w)}))}}
@@ -499,11 +506,11 @@ function persist(k){const v=vOf(),c=cur[k],t=today(),arr=(logs[k]||[]).filter(x=
   const d=c.s.filter(x=>x.done).map(x=>x.r);
   if(d.length){const sm=SMITH.has(k),tg=c.s.map((x,i)=>c.tg?.[i]??c.tg?.[c.tg.length-1]??x.r);
     const ws=c.s.map(x=>x.done?(parseFloat(x.w)||0):null),iw=Math.max(...ws.filter(n=>n!=null)),atTop=c.s.filter((x,i)=>x.done&&ws[i]===iw).map(x=>x.r);
-    const prev=(logs[k]||[]).find(x=>x.d===t&&x.v===v),fin=c.s.every(x=>x.done)?(prev?.fin||new Date().toISOString()):null;
-    const en={d:t,v,w:sm?iw*2+barW():iw,r:Math.min(...atTop),n:c.n.trim().slice(0,140),s:c.s.map(x=>x.done?x.r:null),ws,tg,pn:c.pn??EX[k][3]};if(fin)en.fin=fin;if(sm){en.p=iw;en.bar=barW()}arr.push(en);arr.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);meta.lastDay=day;meta.at=t}
+    const prev=(logs[k]||[]).find(x=>x.d===t&&x.v===v),st0=prev?.st||new Date().toISOString(),fin=c.s.every(x=>x.done)?(prev?.fin||new Date().toISOString()):null;
+    const en={d:t,v,w:sm?iw*2+barW():iw,r:Math.min(...atTop),n:c.n.trim().slice(0,140),s:c.s.map(x=>x.done?x.r:null),ws,tg,pn:c.pn??nS(EX[k],v),st:st0};if(fin)en.fin=fin;if(sm){en.p=iw;en.bar=barW()}arr.push(en);arr.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);meta.lastDay=day;meta.at=t}
   logs[k]=arr.slice(-400);store()}
 
-function card(e,v){const[k,name,hint,sets,ra,rb,big,sided]=e,range=v==="A"?ra:rb,top=range[1];
+function card(e,v){const[k,name,hint,,ra,rb,big,sided]=e,sets=nS(e,v),range=v==="A"?ra:rb,top=range[1];
   const{todayE,ref,any}=refs(k,v),c=getCur(e,v),all0=c.s.length&&c.s.every(x=>x.done);
   if(all0&&!openEx.has(k)&&todayE){const sm0=SMITH.has(k);
     return `<article class="ex mini saved" data-k="${k}"><button class="minirow" data-open="${k}" aria-label="${esc(name)}, done. Tap to open"><span class="mt"><span class="mn">${name}</span><span class="ms">${sm0?`${shownW(k,todayE)}/side`:`${todayE.w} lb`} × ${fmtSets(todayE,sided)}</span></span><span class="mk" aria-hidden="true">✓</span></button></article>`}
@@ -515,7 +522,7 @@ function card(e,v){const[k,name,hint,sets,ra,rb,big,sided]=e,range=v==="A"?ra:rb
   const bubs=c.s.map((x,i)=>{const lab=sided?`${i%2?"R":"L"}${(i>>1)+1}`:`Set ${i+1}`,isSel=sel&&sel.k===k&&sel.i===i;
     return `<button class="bub ${x.done?"done":""} ${isSel?"sel":""}" data-bub="${k}" data-i="${i}" aria-pressed="${x.done}" aria-label="${lab}, ${esc(x.w)} lb, ${x.r} reps${x.done?", done":""}">${vary?`<span class="sl wv">${esc(x.w)}</span>`:`<span class="sl">${sided?lab:i+1}</span>`}<span class="sr">${x.r}</span></button>`}).join("");
   const wSel=sel&&sel.k===k&&sel.w&&c.s[sel.i],wVal=wSel?c.s[sel.i].w:c.w,wLab=wSel?`${sided?`${sel.i%2?"Right":"Left"} ${(sel.i>>1)+1}`:`Set ${sel.i+1}`}${sm?" per side":""} (lb)`:(sm?`Per side (lb)`:`Weight (lb)`);
-  const ct=CT.k===k?`<div class="ctimer ${CT.fin?"end":""}" id="ct-${k}" role="timer"><span class="cl">Rest</span><span class="cv">${mmss(ctLeft())}</span><button data-ct="-15" aria-label="Minus 15 seconds">−15</button><button data-ct="15" aria-label="Plus 15 seconds">+15</button><button data-ct="x">Skip</button></div>`:"";
+  const T1=ctOf(k),ct=T1?`<div class="ctimer ${T1.fin?"end":""}" id="ct-${k}" role="timer"><span class="cl">Rest ${T1.slot+1}</span><span class="cv">${mmss(ctLeft(T1))}</span><button data-ct="-15" data-ctk="${k}" aria-label="Minus 15 seconds">−15</button><button data-ct="15" data-ctk="${k}" aria-label="Plus 15 seconds">+15</button><button data-ct="x" data-ctk="${k}">Skip</button></div>`:"";
   const R=c.rec;
   const adj=sel&&sel.k===k&&c.s[sel.i]?`<div class="adj"><span class="al">${sided?`${sel.i%2?"Right":"Left"} ${(sel.i>>1)+1}`:`Set ${sel.i+1}`} reps</span><button data-adj="-1" aria-label="One less rep">−</button><span class="av">${c.s[sel.i].r}</span><button data-adj="1" aria-label="One more rep">+</button></div>`:"";
   const all=c.s.length&&c.s.every(x=>x.done),hist=(logs[k]||[]).slice(-8).reverse();
@@ -536,10 +543,14 @@ function card(e,v){const[k,name,hint,sets,ra,rb,big,sided]=e,range=v==="A"?ra:rb
 
 function renderLog(){const D=DAYS.find(d=>d[0]===day),[,lbl,type,v]=D;
   const f=document.activeElement?.id,selPos=f&&document.activeElement.selectionStart;
-  /* finished lifts stack at the top in the order you finished them; the rest keep plan order */
-  const t0=today(),rows=PLAN[type].map((e,i)=>{const c=getCur(e,v),te=Array.isArray(logs[e[0]])?logs[e[0]].find(x=>x&&x.d===t0&&x.v===v):null,dn=!!te&&Array.isArray(c.s)&&c.s.length>0&&c.s.every(x=>x.done)&&!openEx.has(e[0]);return{e,i,dn,fin:dn?String(te.fin||""):""}});
-  try{rows.sort((a,b)=>a.dn!==b.dn?(a.dn?-1:1):a.dn&&a.fin!==b.fin?(a.fin<b.fin?-1:1):a.i-b.i)}catch{}
-  $("#list").innerHTML=rows.map(x=>card(x.e,v)).join("");
+  /* finished lifts on top in the order you finished them, then lifts you've started in the order you started them, then the rest in plan order.
+     Home lifts sit in their own section at the bottom */
+  const t0=today(),rows=PLAN[type].map((e,i)=>{const c=getCur(e,v),te=Array.isArray(logs[e[0]])?logs[e[0]].find(x=>x&&x.d===t0&&x.v===v):null,
+    dn=!!te&&Array.isArray(c.s)&&c.s.length>0&&c.s.every(x=>x.done)&&!openEx.has(e[0]),go=!dn&&!!te&&Array.isArray(c.s)&&c.s.some(x=>x.done);
+    return{e,i,rank:dn?0:go?1:2,key:dn?String(te.fin||""):go?String(te.st||""):""}});
+  try{rows.sort((a,b)=>a.rank!==b.rank?a.rank-b.rank:a.key!==b.key?(a.key<b.key?-1:1):a.i-b.i)}catch{}
+  const gym=rows.filter(x=>!x.e[9]),home=rows.filter(x=>x.e[9]);
+  $("#list").innerHTML=gym.map(x=>card(x.e,v)).join("")+(home.length?`<h3 class="homehd">At home</h3>`+home.map(x=>card(x.e,v)).join(""):"");
   if(f){const el=document.getElementById(f);if(el){el.focus({preventScroll:true});try{if(selPos!=null)el.setSelectionRange(selPos,selPos)}catch{}}}
   const t=today(),started=PLAN[type].filter(e=>(logs[e[0]]||[]).some(x=>x.d===t&&x.v===v)).length,full=PLAN[type].filter(e=>cur[e[0]]?.s.every(x=>x.done)).length;
   const av=avgMin(day);$("#status").innerHTML=storageOk?`<span><b>${lbl}</b> · ${full} of ${PLAN[type].length} done${started>full?` · ${started-full} in progress`:""}${av?` · avg ${av} min`:""}</span>${flagged().length>=3?`<br><b>Deload week:</b> ${flagged().length} lifts stalled or dropping. Same weights, half the sets.`:""}`:"This browser is blocking storage, so entries won't be kept. Open the app from your home screen or turn off private browsing."}
@@ -550,9 +561,9 @@ let wIv=null;
 const hm=ms=>{const m=Math.floor(ms/60000);return m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`:`${m} min`};
 function avgMin(id){const W=workouts.filter(w=>w.day===id&&w.min>=10);return W.length?Math.round(W.reduce((a,w)=>a+w.min,0)/W.length):null}
 /* what was planned vs done for one session: skipped = no sets logged, short = fewer sets than planned */
-function sessDone(d,id){const D=DAYS.find(x=>x[0]===id);if(!D)return{};const[, ,type,v]=D,planned=PLAN[type].map(e=>e[0]),done=[],skipped=[],short=[];
-  for(const e of PLAN[type]){const x=(logs[e[0]]||[]).find(y=>y.d===d&&y.v===v);if(!x){skipped.push(e[0]);continue}done.push(e[0]);
-    const n=x.s?x.s.filter(r=>r!=null).length:e[3],want=e[7]?e[3]*2:e[3];if(n<want)short.push({k:e[0],sets:n,planned:want})}
+function sessDone(d,id){const D=DAYS.find(x=>x[0]===id);if(!D)return{};const[, ,type,v]=D,planned=PLAN[type].filter(e=>!e[9]).map(e=>e[0]),done=[],skipped=[],short=[];
+  for(const e of PLAN[type]){if(e[9])continue;const x=(logs[e[0]]||[]).find(y=>y.d===d&&y.v===v);if(!x){skipped.push(e[0]);continue}done.push(e[0]);
+    const n=x.s?x.s.filter(r=>r!=null).length:nS(e,v),want=nBubbles(e,v);if(n<want)short.push({k:e[0],sets:n,planned:want})}
   return{planned,done,skipped,short}}
 function wStart(){if(meta.ws)return;meta.ws={t:Date.now(),day,asked:false};store();wDraw()}
 /* forgot to tap End: more than 15 min since the last logged set, the workout ends at that set */
@@ -567,7 +578,7 @@ function wDraw(){const ws=meta.ws,bar=$("#wbar");bar.classList.toggle("on",!!ws)
   const tick=()=>{const el=Date.now()-ws.t,s=Math.floor(el/1000);$("#winfo").innerHTML=meta.showClock?`<b>${Math.floor(s/3600)?Math.floor(s/3600)+":":""}${String(Math.floor(s/60)%60).padStart(Math.floor(s/3600)?2:1,"0")}:${String(s%60).padStart(2,"0")}</b>since ${st}`:`Started ${st}`};
   tick();if(meta.showClock)wIv=setInterval(tick,1000)}
 function wCheckDone(){const ws=meta.ws;if(!ws||ws.asked)return;const type=DAYS.find(d=>d[0]===day)[2];
-  if(PLAN[type].every(e=>cur[e[0]]?.s.length&&cur[e[0]].s.every(x=>x.done))){ws.asked=true;store();
+  if(PLAN[type].filter(e=>!e[9]).every(e=>cur[e[0]]?.s.length&&cur[e[0]].s.every(x=>x.done))){ws.asked=true;store();
     $("#ebody").textContent=`You've been at it ${hm(Date.now()-ws.t)}. End the workout to save the time.`;$("#emodal").hidden=false}}
 function renderSettings(){const avg=DAYS.map(([id,lbl])=>{const a=avgMin(id),n=workouts.filter(w=>w.day===id).length;return `<div class="avgrow"><span>${lbl}</span><span>${a?`${a} min (${n})`:"–"}</span></div>`}).join("");
   $("#sbody").innerHTML=`<div class="srow"><label for="sclock" style="font:500 1rem var(--body);text-transform:none;letter-spacing:0;color:var(--ink)">Show workout clock</label><input type="checkbox" id="sclock" ${meta.showClock?"checked":""}></div>
@@ -591,29 +602,43 @@ function tStart(){try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioCon
   clearTimeout(T.flash);$("#timer").classList.remove("end");T.end=Date.now()+T.def*1000;clearInterval(T.iv);T.iv=setInterval(tDraw,250);
   try{navigator.wakeLock?.request("screen").then(l=>T.wl=l).catch(()=>{})}catch{}tDraw()}
 function tStop(){T.end=0;clearInterval(T.iv);try{T.wl?.release()}catch{}T.wl=null;tDraw()}
-function beep(){try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume?.()}catch{}const ac=T.ac;if(!ac)return;try{[0,.35,.7].forEach(o=>{const g=ac.createGain(),osc=ac.createOscillator();osc.type="square";osc.frequency.value=880;g.gain.setValueAtTime(.0001,ac.currentTime+o);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+o+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+o+.25);osc.connect(g).connect(ac.destination);osc.start(ac.currentTime+o);osc.stop(ac.currentTime+o+.3)})}catch{}}
+function beep(hz=880,n=3){try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume?.()}catch{}const ac=T.ac;if(!ac)return;try{Array.from({length:n},(_,i)=>i*(n>3?.22:.35)).forEach(o=>{const g=ac.createGain(),osc=ac.createOscillator();osc.type="square";osc.frequency.value=hz;g.gain.setValueAtTime(.0001,ac.currentTime+o);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+o+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+o+.25);osc.connect(g).connect(ac.destination);osc.start(ac.currentTime+o);osc.stop(ac.currentTime+o+.3)})}catch{}}
 function tFinish(){tStop();try{navigator.vibrate?.([400,150,400,150,400])}catch{}beep();$("#tval").textContent="0:00";$("#timer").classList.add("end");$("#tgo").textContent="Start";
   T.flash=setTimeout(()=>{$("#timer").classList.remove("end");tDraw()},4000)}
 function tAdj(d){if(T.end){T.end=Math.max(Date.now()+1000,T.end+d*1000)}else{T.def=Math.min(600,Math.max(15,T.def+d))}$("#timer").classList.remove("end");tDraw()}
 function tPreset(e){if(T.end)return;T.def=e[6]?150:90;tDraw()}
-/* card rest timer: starts on its own when a set is checked (not the last one) */
-const CT={k:null,end:0,iv:null,fin:false,ft:null};
-const CTK=LS+"-ct";
-function ctSave(){try{if(CT.k&&!CT.fin)localStorage.setItem(CTK,JSON.stringify({k:CT.k,end:CT.end,day}));else localStorage.removeItem(CTK)}catch{}}
-/* bring back a rest timer after the app was closed or reloaded: still running, or 0:00 in green with a buzz */
-function ctRestore(){let o=null;try{o=JSON.parse(localStorage.getItem(CTK)||"null")}catch{}
-  if(!o||!EX[o.k]||o.day!==day||cur[o.k]?.s.every(x=>x.done)){try{localStorage.removeItem(CTK)}catch{}return}
-  CT.k=o.k;CT.end=o.end;CT.fin=false;clearInterval(CT.iv);CT.iv=setInterval(ctTick,250);if(view==="log")renderLog();ctTick()}
-const ctLeft=()=>CT.fin?0:Math.max(0,Math.ceil((CT.end-Date.now())/1000));
-function ctStart(k){clearTimeout(CT.ft);CT.k=k;CT.fin=false;CT.end=Date.now()+(EX[k][6]?150:90)*1000;clearInterval(CT.iv);CT.iv=setInterval(ctTick,250);ctSave();
-  try{navigator.wakeLock?.request("screen").then(l=>{try{CT.wl?.release()}catch{}CT.wl=l}).catch(()=>{})}catch{}}
-function ctTick(){const el=document.getElementById("ct-"+CT.k),left=ctLeft();if(el)el.querySelector(".cv").textContent=mmss(left);
-  if(left<=0&&!CT.fin){const late=Date.now()-CT.end>2000;clearInterval(CT.iv);CT.fin=true;ctSave();try{navigator.vibrate?.([400,150,400,150,400])}catch{}beep();if(el)el.classList.add("end");
+/* card rest timers: one starts when a set is checked (not the last one). Two can run at once, one per lift;
+   a third lift gets no timer until a slot frees up. Timer 1 = long buzz + low beep, timer 2 = short buzzes + high beep */
+const CTS=[];let ctIv=null,ctWl=null;
+const CTK=LS+"-ct2";
+const SLOT=[{vib:[400,150,400,150,400],hz:520,n:3},{vib:[120,80,120,80,120,80,120,80,120],hz:1320,n:5}];
+const ctOf=k=>CTS.find(t=>t.k===k);
+function ctSave(){try{const L=CTS.filter(t=>!t.fin).map(t=>({k:t.k,end:t.end,slot:t.slot,day}));if(L.length)localStorage.setItem(CTK,JSON.stringify(L));else localStorage.removeItem(CTK)}catch{}}
+function ctLoop(){clearInterval(ctIv);ctIv=null;if(CTS.some(t=>!t.fin))ctIv=setInterval(ctTick,250);
+  if(CTS.some(t=>!t.fin)){if(!ctWl)try{navigator.wakeLock?.request("screen").then(l=>{if(ctWl)try{ctWl.release()}catch{};ctWl=l}).catch(()=>{})}catch{}}
+  else{try{ctWl?.release()}catch{}ctWl=null}}
+/* bring back rest timers after the app was closed or reloaded: still running, or 0:00 in green with a buzz */
+function ctRestore(){let L=null;try{L=JSON.parse(localStorage.getItem(CTK)||"null")}catch{}
+  if(!Array.isArray(L))L=[];CTS.length=0;
+  for(const o of L){if(!o||!EX[o.k]||o.day!==day||cur[o.k]?.s.every(x=>x.done)||CTS.length>=2||CTS.some(t=>t.slot===o.slot))continue;CTS.push({k:o.k,end:o.end,slot:o.slot,fin:false,ft:null})}
+  ctSave();ctLoop();if(CTS.length){if(view==="log")renderLog();ctTick()}}
+const ctLeft=t=>!t||t.fin?0:Math.max(0,Math.ceil((t.end-Date.now())/1000));
+function ctRemove(t){clearTimeout(t.ft);const i=CTS.indexOf(t);if(i>=0)CTS.splice(i,1)}
+function ctStart(k){let t=ctOf(k);
+  if(!t){/* a finished (green) timer gives up its slot; two running timers block a third */
+    if(CTS.filter(x=>!x.fin).length>=2)return;
+    for(const x of CTS.filter(x=>x.fin))ctRemove(x);
+    const used=new Set(CTS.map(x=>x.slot));t={k,slot:used.has(0)?1:0,fin:false,ft:null};CTS.push(t)}
+  clearTimeout(t.ft);t.fin=false;t.end=Date.now()+(EX[k][6]?150:90)*1000;ctSave();ctLoop()}
+function ctBuzz(slot){const S=SLOT[slot]||SLOT[0];try{navigator.vibrate?.(S.vib)}catch{}beep(S.hz,S.n)}
+function ctTick(){for(const t of CTS.slice()){const el=document.getElementById("ct-"+t.k),left=ctLeft(t);if(el)el.querySelector(".cv").textContent=mmss(left);
+  if(left<=0&&!t.fin){const late=Date.now()-t.end>2000;t.fin=true;ctBuzz(t.slot);if(el)el.classList.add("end");
     /* ran out while you were away: stays green at 0:00 until Skip or your next set */
-    try{CT.wl?.release()}catch{}CT.wl=null;if(!late)CT.ft=setTimeout(()=>{if(CT.fin){CT.k=null;CT.fin=false;if(view==="log")renderLog()}},4000)}}
-function ctStop(){clearInterval(CT.iv);clearTimeout(CT.ft);CT.k=null;CT.fin=false;ctSave();try{CT.wl?.release()}catch{}CT.wl=null}
-function ctAdj(d){if(!CT.k||CT.fin)return;CT.end=Math.max(Date.now()+1000,CT.end+d*1000);ctSave();ctTick()}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(T.end)tDraw();if(CT.k)ctTick()}});
+    if(!late)t.ft=setTimeout(()=>{if(t.fin){ctRemove(t);if(view==="log")renderLog()}},4000)}}
+  ctSave();if(!CTS.some(t=>!t.fin)&&ctIv){clearInterval(ctIv);ctIv=null;try{ctWl?.release()}catch{}ctWl=null}}
+function ctStop(k){if(k==null){for(const t of CTS.slice())ctRemove(t)}else{const t=ctOf(k);if(t)ctRemove(t)}ctSave();ctLoop()}
+function ctAdj(k,d){const t=ctOf(k);if(!t||t.fin)return;t.end=Math.max(Date.now()+1000,t.end+d*1000);ctSave();ctTick()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(T.end)tDraw();if(CTS.length)ctTick()}});
 
 /* ---------- form GIFs: packed in forms.html, loaded once ---------- */
 let formsP=null;
@@ -656,7 +681,7 @@ function dump(){return JSON.stringify({app:"ppl-log",v:2,exported:new Date().toI
   e1rmNote:"Estimated 1RM = average of Epley w*(1+r/30) and Brzycki w*36/(37-r). Max = best A day in 6 weeks; a B day raises it only if better, using B sets of 12 reps or fewer. Weights from it round down to real dumbbells/plates/machine steps. pn = sets planned that day. f on old entries = retired feel buttons",
   nextNote:"next: the app's suggestion for the next A and B session of each lift. w = weight as entered (per side on Smith), reps per set, bump = lb added, addSet = +1 set from a stall, capped = stalled at 4 sets, inc = topped out (increase weight), belowA = B held one step under the last A weight",
   sessionsNote:"sessions: per workout, exercises planned, done, skipped (no sets logged) and short (fewer sets than planned)",
-  plan:Object.fromEntries(ALL.map(e=>[e[0],{name:e[1],sets:e[3],A:e[4],B:e[5],perSide:!!e[7],jump:jumpOf(e[0]),step:DB.has(e[0])?"dumbbell":STACK[e[0]]?"stack "+STACK[e[0]].join("/")+" (+5)":stepOf(e[0]),smith:SMITH.has(e[0])}])),
+  plan:Object.fromEntries(ALL.map(e=>[e[0],{name:e[1],sets:e[3],...(e[8]?{setsB:e[8]}:{}),...(e[9]?{home:true}:{}),A:e[4],B:e[5],perSide:!!e[7],jump:jumpOf(e[0]),step:DB.has(e[0])?"dumbbell":STACK[e[0]]?"stack "+STACK[e[0]].join("/")+" (+5)":stepOf(e[0]),smith:SMITH.has(e[0])}])),
   next:Object.fromEntries(ALL.map(e=>[e[0],Object.fromEntries(["A","B"].map(v=>{const P=plan(e,v,true);return[v,{w:P.w===""?null:+P.w,reps:P.t,bump:P.bump||0,addSet:!!P.addSet,capped:!!P.capped,inc:!!P.inc,belowA:!!P.belowA,first:!!P.start}]}))])),
   sessions:workouts.map(w=>({d:w.d,day:w.day,min:w.min,...(w.planned?{planned:w.planned,done:w.done,skipped:w.skipped,short:w.short}:sessDone(w.d,w.day))})),
   planHistory:meta.planHist||[],muscleSets:weekSets(),logs,workouts,food:typeof foodExport==="function"?foodExport():undefined})}
@@ -710,13 +735,14 @@ document.addEventListener("click",async e=>{
   const bub=e.target.closest("[data-bub]");if(bub){const k=bub.dataset.bub,i=+bub.dataset.i,x=cur[k].s[i],isSel=sel&&sel.k===k&&sel.i===i;
     const c=cur[k];
     if(!x.done){try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume?.()}catch{}
-      x.done=true;x.w=c.w;sel={k,i,w:false};if(!meta.ws)wStart();else if(meta.ws.day!==day){meta.ws.day=day}meta.ws.last=Date.now();store()
-      if(c.s.every(s=>s.done)){armClose(k);if(CT.k===k)ctStop()}else ctStart(k)}
+      x.done=true;x.w=c.w;sel={k,i,w:false};/* home lifts never start or stretch the gym workout clock */
+      if(!isHome(k)){if(!meta.ws)wStart();else if(meta.ws.day!==day){meta.ws.day=day}meta.ws.last=Date.now()}store()
+      if(c.s.every(s=>s.done)){armClose(k);ctStop(k)}else ctStart(k)}
     else if(isSel){x.done=false;x.w=c.w;sel=null;clearTimeout(CL[k]);delete CL[k]}else{sel={k,i,w:true};holdClose(k)}
     persist(k);tPreset(EX[k]);renderLog();wCheckDone();return}
   const fb=null;if(fb){const k=fb.dataset.feel,c=cur[k],n=+fb.dataset.fv;if(c.fset&&c.f===n){c.f=0;c.fset=false}else{c.f=n;c.fset=true}holdClose(k);if(c.s.some(x=>x.done))persist(k);renderLog();return}
   const op=e.target.closest("[data-open]");if(op){openEx.add(op.dataset.open);renderLog();return}
-  const cb=e.target.closest("[data-ct]");if(cb){const a=cb.dataset.ct;if(a==="x"){ctStop();renderLog()}else ctAdj(+a);return}
+  const cb=e.target.closest("[data-ct]");if(cb){const a=cb.dataset.ct,k=cb.dataset.ctk;if(a==="x"){ctStop(k);renderLog()}else ctAdj(k,+a);return}
   const ad=e.target.closest("[data-adj]");if(ad&&sel){const x=cur[sel.k].s[sel.i];x.r=Math.max(0,Math.min(99,x.r+ +ad.dataset.adj));holdClose(sel.k);persist(sel.k);renderLog();return}
   const as=e.target.closest("[data-addset]");if(as){const k=as.dataset.addset,c=cur[k],n=EX[k][7]?2:1;for(let j=0;j<n;j++){const p=c.s[c.s.length-n]||c.s[c.s.length-1];c.s.push({r:p?p.r:10,done:false,w:c.w})}persist(k);renderLog();return}
   const ds=e.target.closest("[data-dropset]");if(ds){const k=ds.dataset.dropset,c=cur[k],n=EX[k][7]?2:1;if(c.s.length>n){c.s.splice(-n,n);if(sel&&sel.k===k&&sel.i>=c.s.length)sel=null;persist(k);renderLog()}return}
@@ -761,7 +787,7 @@ $("#install").addEventListener("click",async()=>{if(!promptEv)return;promptEv.pr
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 /* ---------- plan change history: any change to exercises, sets, rep ranges or jumps gets a dated entry ---------- */
-const planSnap=()=>Object.fromEntries(Object.entries(PLAN).map(([t,L])=>[t,L.map(e=>({k:e[0],name:e[1],sets:e[3],A:e[4],B:e[5],jump:jumpOf(e[0])}))]));
+const planSnap=()=>Object.fromEntries(Object.entries(PLAN).map(([t,L])=>[t,L.map(e=>({k:e[0],name:e[1],sets:e[8]?[e[3],e[8]]:e[3],A:e[4],B:e[5],jump:jumpOf(e[0])}))]));
 function planTrack(why){const now=planSnap(),old=meta.planSnap;
   if(!old){meta.planHist=[{d:today(),at:new Date().toISOString(),why:"Push day abs: cable crunch → ab bench crunch, cable woodchop → kneeling rotation machine, added ab wheel rollout 3×8–12",
       removed:["crunch","chop"],added:["abbench","rotation","abwheel"],changed:[],plan:now}];meta.planSnap=now;store();return}
@@ -793,7 +819,7 @@ function fixGap(){if(meta.gapFix)return;for(const w of workouts){const D=DAYS.fi
   meta.gapFix=1;store()}
 /* one-time: incline machine and finger-curl bar move in 10 lb steps */
 function stepFix2(){if(meta.stepFix2)return;meta.step=meta.step||{};meta.step.incline=10;meta.step.finger=10;if(meta.jump&&meta.jump.finger===5)delete meta.jump.finger;meta.stepFix2=1;store()}
-load();fixTimes();fixGap();fixTimes2();addRow();seedSteps();stepFix2();lpFix();planTrack("Rotation machine ranges A 10–15, B 15–20; finger curl jump 10 lb");planTrack("Legs: Smith hip thrust → glute leg press");planTrack(meta.planSnap&&!JSON.stringify(meta.planSnap).includes('"cablerow"')?"Pull: chest-supported row → seated cable row (V-handle)":undefined);day=meta.at===today()&&meta.lastDay?meta.lastDay:nextDay();render();tDraw();wDraw();ctRestore();
+load();fixTimes();fixGap();fixTimes2();addRow();seedSteps();stepFix2();lpFix();planTrack("Abs rework: hanging knee raise out; ab bench crunch → weighted crunch; rotation machine push → legs; added Pallof press (pull) and dumbbell side bend (legs, 3 sets A / 2 B); ab wheel is a home lift. Added concentration curl after incline curl. Wider ranges: curls and shrug A 8–15 B 12–20, lateral and Y raise A 12–20 B 15–25");planTrack("Rotation machine ranges A 10–15, B 15–20; finger curl jump 10 lb");planTrack("Legs: Smith hip thrust → glute leg press");planTrack(meta.planSnap&&!JSON.stringify(meta.planSnap).includes('"cablerow"')?"Pull: chest-supported row → seated cable row (V-handle)":undefined);day=meta.at===today()&&meta.lastDay?meta.lastDay:nextDay();render();tDraw();wDraw();ctRestore();
 
 /* ---------- food page ---------- */
 /* staples: id -> [name, unit, cal, protein g, fat g, carbs g, grams (or ml) per unit as bought]. Hidden list; meals reference these, so any edit recalculates */
